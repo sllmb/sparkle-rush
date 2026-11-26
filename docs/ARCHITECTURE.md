@@ -51,6 +51,7 @@ convention — seul le tag et l'attribut changent (voir `INTERACTION_TYPES` dans
 |---|---|---|---|
 | Nœud de récolte | `HarvestNode` | `IngredientName` (String) | `"Petale"` |
 | Poste de fabrication | `CraftStation` | `RecipeName` (String) | `"SavonParfume"` |
+| Point de vente (temporaire) | `SellPoint` | `ProductName` (String) | `"SavonParfume"` |
 
 Étapes dans Studio, pour chaque nœud :
 1. Placer une Part dans le Workspace.
@@ -63,15 +64,36 @@ convention — seul le tag et l'attribut changent (voir `INTERACTION_TYPES` dans
 Aucune modification de code n'est nécessaire pour ajouter un nouveau nœud : le
 client détecte automatiquement tout objet avec un de ces tags.
 
+## Décision : vente simple d'abord, NPC ensuite
+La vente "cible" du jeu est un NPC client animé qui se déplace via
+`PathfindingService` et fait la queue (plusieurs clients en attente). C'est un
+sous-système à part entière (machine à états, spawn/despawn, gestion de la file),
+volontairement reporté : `SellService` existe déjà et ne changera pas quand le NPC
+arrivera — seul ce qui *appelle* `SellService:Sell()` changera (un `SellPoint` fixe
+aujourd'hui, un NPC à qui on parle demain). Objectif : valider la boucle de jeu
+complète en premier, sans bloquer sur la partie la plus complexe techniquement.
+
+### Plan pour le système NPC (V1.5, après validation de la boucle)
+1. `CustomerSpawnerService` : fait apparaître un NPC (modèle avec Humanoid) à
+   intervalle régulier, avec un produit aléatoire qu'il veut acheter.
+2. File d'attente : une liste ordonnée de positions fixes ; chaque NPC vise la
+   prochaine position libre via `Humanoid:MoveTo()` + `PathfindingService` pour
+   contourner les obstacles.
+3. Machine à états par NPC : `WalkingToQueue -> WaitingInQueue -> WalkingToCounter
+   -> BeingServed -> Leaving`.
+4. Quand un NPC atteint `BeingServed` et que le joueur interagit (ProximityPrompt
+   sur le NPC), appeler `SellService:Sell(player, npc.WantedProduct)`.
+5. Gérer les échecs de pathfinding (chemin bloqué) : NPC qui abandonne après un
+   délai plutôt que de rester bloqué indéfiniment.
+
 ## Prochaines étapes techniques (dans l'ordre)
-1. Construire quelques nœuds de récolte ET quelques postes de fabrication (un par
-   recette) dans Studio en suivant la convention ci-dessus, pour tester la boucle
-   de bout en bout.
-2. Ajouter `SellService` (vente à un NPC ou une machine) via `SellRequest`, qui
-   transforme `profile.products` en `profile.currency` via `CurrencyService:Add`.
-3. Ajouter `UpgradeService` et `RebirthService` (suivent le même patron que
+1. Construire quelques nœuds de récolte, postes de fabrication ET points de vente
+   dans Studio en suivant la convention ci-dessus, pour tester la boucle complète
+   de bout en bout (récolte → fabrication → vente → monnaie).
+2. Ajouter `UpgradeService` et `RebirthService` (suivent le même patron que
    `CurrencyService`), connectés à `BuyUpgradeRequest`.
-4. Ajouter une UI minimale (ScreenGui) qui écoute `PlayerStateChanged` pour
+3. Ajouter une UI minimale (ScreenGui) qui écoute `PlayerStateChanged` pour
    afficher monnaie/inventaire/produits en temps réel.
+4. Construire le système NPC décrit ci-dessus, en remplacement du `SellPoint`.
 5. Intégrer `MarketplaceService` pour les Gamepasses/Dev Products une fois leurs IDs
    créés dans le Creator Hub (à renseigner dans `GameConfig.MonetizationIds`).

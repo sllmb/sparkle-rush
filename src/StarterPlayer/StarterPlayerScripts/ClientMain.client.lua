@@ -27,6 +27,9 @@ local localPlayer = Players.LocalPlayer
 local INTERACTION_TYPES = {
 	HarvestNode = { remoteName = "HarvestRequest", attributeName = "IngredientName" },
 	CraftStation = { remoteName = "CraftRequest", attributeName = "RecipeName" },
+	-- Vente temporaire par point fixe (un par produit), en attendant le système de
+	-- NPC clients avec file d'attente prévu dans docs/ARCHITECTURE.md.
+	SellPoint = { remoteName = "SellRequest", attributeName = "ProductName" },
 }
 
 local function setupNode(tag, config, node)

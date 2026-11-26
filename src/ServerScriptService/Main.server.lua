@@ -12,6 +12,7 @@ local DataService = require(script.Parent.Data.DataService)
 local CurrencyService = require(script.Parent.Services.CurrencyService)
 local HarvestService = require(script.Parent.Services.HarvestService)
 local CraftingService = require(script.Parent.Services.CraftingService)
+local SellService = require(script.Parent.Services.SellService)
 
 Remotes.CreateAll()
 
@@ -62,6 +63,16 @@ craftRequest.OnServerEvent:Connect(function(player, recipeName)
 	-- ingrédients manquent, ce qui limite naturellement le spam (voir le
 	-- commentaire en tête de CraftingService.lua).
 	CraftingService:StartCraft(player, recipeName)
+end)
+
+local sellRequest = Remotes.Get("SellRequest")
+
+sellRequest.OnServerEvent:Connect(function(player, productName)
+	if typeof(productName) ~= "string" then
+		return
+	end
+
+	SellService:Sell(player, productName)
 end)
 
 print("[Main] Sparkle Rush — services initialisés")
