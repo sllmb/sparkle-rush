@@ -18,14 +18,17 @@ GameConfig.Recipes = {
 	SavonParfume = {
 		requires = { Petale = 2, Huile = 1 },
 		sellPrice = 12,
+		craftTime = 3,
 	},
 	CremeVisage = {
 		requires = { Huile = 2, Essence = 1 },
 		sellPrice = 25,
+		craftTime = 4,
 	},
 	ParfumSignature = {
 		requires = { Petale = 3, Huile = 2, Essence = 2 },
 		sellPrice = 60,
+		craftTime = 5,
 	},
 }
 

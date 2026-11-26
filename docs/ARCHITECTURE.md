@@ -42,25 +42,36 @@ Architecture "Services" classique en Roblox/Luau :
   récolte avant d'appeler `HarvestService:Harvest`.
 - Pas encore d'UI ni de fabrication/vente — voir ci-dessous.
 
-## Convention pour créer un nœud de récolte dans Studio
-1. Placer une Part dans le Workspace (zone de récolte).
+## Convention pour créer un nœud interactif dans Studio (récolte ou fabrication)
+Les nœuds de récolte et les postes de fabrication suivent exactement la même
+convention — seul le tag et l'attribut changent (voir `INTERACTION_TYPES` dans
+`ClientMain.client.lua`) :
+
+| Type de nœud | Tag CollectionService | Attribut à ajouter | Exemple de valeur |
+|---|---|---|---|
+| Nœud de récolte | `HarvestNode` | `IngredientName` (String) | `"Petale"` |
+| Poste de fabrication | `CraftStation` | `RecipeName` (String) | `"SavonParfume"` |
+
+Étapes dans Studio, pour chaque nœud :
+1. Placer une Part dans le Workspace.
 2. Ajouter un `ProximityPrompt` en enfant de la Part.
-3. Taguer la Part avec CollectionService : tag `HarvestNode`.
-4. Ajouter un attribut String `IngredientName` sur la Part (ex: `"Petale"`, doit
-   correspondre à une clé de `GameConfig.Ingredients`).
+3. Taguer la Part avec le tag correspondant (via l'onglet "Tag Editor" du plugin
+   CollectionService, ou en Luau avec `CollectionService:AddTag(part, "HarvestNode")`).
+4. Ajouter l'attribut String correspondant, avec une valeur qui existe bien dans
+   `GameConfig.Ingredients` ou `GameConfig.Recipes`.
+
 Aucune modification de code n'est nécessaire pour ajouter un nouveau nœud : le
-client détecte automatiquement tout objet avec ce tag.
+client détecte automatiquement tout objet avec un de ces tags.
 
 ## Prochaines étapes techniques (dans l'ordre)
-1. Construire quelques nœuds de récolte dans Studio en suivant la convention
-   ci-dessus, pour tester la boucle de bout en bout.
-2. Ajouter `CraftingService` (combine les ingrédients selon `GameConfig.Recipes`)
-   + le `RemoteEvent` `CraftRequest` (déjà déclaré dans `Remotes.lua`, pas encore
-   connecté côté serveur).
-3. Ajouter `SellService` (vente à un NPC ou une machine) via `SellRequest`.
-4. Ajouter `UpgradeService` et `RebirthService` (suivent le même patron que
+1. Construire quelques nœuds de récolte ET quelques postes de fabrication (un par
+   recette) dans Studio en suivant la convention ci-dessus, pour tester la boucle
+   de bout en bout.
+2. Ajouter `SellService` (vente à un NPC ou une machine) via `SellRequest`, qui
+   transforme `profile.products` en `profile.currency` via `CurrencyService:Add`.
+3. Ajouter `UpgradeService` et `RebirthService` (suivent le même patron que
    `CurrencyService`), connectés à `BuyUpgradeRequest`.
-5. Ajouter une UI minimale (ScreenGui) qui écoute `PlayerStateChanged` pour
-   afficher monnaie/inventaire en temps réel.
-6. Intégrer `MarketplaceService` pour les Gamepasses/Dev Products une fois leurs IDs
+4. Ajouter une UI minimale (ScreenGui) qui écoute `PlayerStateChanged` pour
+   afficher monnaie/inventaire/produits en temps réel.
+5. Intégrer `MarketplaceService` pour les Gamepasses/Dev Products une fois leurs IDs
    créés dans le Creator Hub (à renseigner dans `GameConfig.MonetizationIds`).

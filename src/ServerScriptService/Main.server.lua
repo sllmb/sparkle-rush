@@ -11,6 +11,7 @@ local Remotes = require(ReplicatedStorage.Modules.Remotes)
 local DataService = require(script.Parent.Data.DataService)
 local CurrencyService = require(script.Parent.Services.CurrencyService)
 local HarvestService = require(script.Parent.Services.HarvestService)
+local CraftingService = require(script.Parent.Services.CraftingService)
 
 Remotes.CreateAll()
 
@@ -48,6 +49,19 @@ harvestRequest.OnServerEvent:Connect(function(player, ingredientName)
 	if success then
 		lastHarvestAt[player] = now
 	end
+end)
+
+local craftRequest = Remotes.Get("CraftRequest")
+
+craftRequest.OnServerEvent:Connect(function(player, recipeName)
+	if typeof(recipeName) ~= "string" then
+		return
+	end
+
+	-- Pas de cooldown ici : CraftingService refuse déjà une fabrication si les
+	-- ingrédients manquent, ce qui limite naturellement le spam (voir le
+	-- commentaire en tête de CraftingService.lua).
+	CraftingService:StartCraft(player, recipeName)
 end)
 
 print("[Main] Sparkle Rush — services initialisés")

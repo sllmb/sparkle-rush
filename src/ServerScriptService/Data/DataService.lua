@@ -18,7 +18,8 @@ local DEFAULT_PROFILE = {
 	currency = 0,
 	totalEarned = 0,
 	rebirths = 0,
-	inventory = {}, -- { Petale = 0, Huile = 0, Essence = 0 }
+	inventory = {}, -- ingrédients bruts : { Petale = 0, Huile = 0, Essence = 0 }
+	products = {}, -- produits fabriqués, prêts à vendre : { SavonParfume = 0, ... }
 	upgrades = {}, -- { VitesseRecolte = 0, CapaciteInventaire = 0, NouvelleZone = 0 }
 }
 
