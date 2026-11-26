@@ -13,6 +13,8 @@ local CurrencyService = require(script.Parent.Services.CurrencyService)
 local HarvestService = require(script.Parent.Services.HarvestService)
 local CraftingService = require(script.Parent.Services.CraftingService)
 local SellService = require(script.Parent.Services.SellService)
+local UpgradeService = require(script.Parent.Services.UpgradeService)
+local RebirthService = require(script.Parent.Services.RebirthService)
 
 Remotes.CreateAll()
 
@@ -73,6 +75,22 @@ sellRequest.OnServerEvent:Connect(function(player, productName)
 	end
 
 	SellService:Sell(player, productName)
+end)
+
+local buyUpgradeRequest = Remotes.Get("BuyUpgradeRequest")
+
+buyUpgradeRequest.OnServerEvent:Connect(function(player, upgradeName)
+	if typeof(upgradeName) ~= "string" then
+		return
+	end
+
+	UpgradeService:TryBuy(player, upgradeName)
+end)
+
+local rebirthRequest = Remotes.Get("RebirthRequest")
+
+rebirthRequest.OnServerEvent:Connect(function(player)
+	RebirthService:TryRebirth(player)
 end)
 
 print("[Main] Sparkle Rush — services initialisés")

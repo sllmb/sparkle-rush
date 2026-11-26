@@ -52,6 +52,13 @@ convention — seul le tag et l'attribut changent (voir `INTERACTION_TYPES` dans
 | Nœud de récolte | `HarvestNode` | `IngredientName` (String) | `"Petale"` |
 | Poste de fabrication | `CraftStation` | `RecipeName` (String) | `"SavonParfume"` |
 | Point de vente (temporaire) | `SellPoint` | `ProductName` (String) | `"SavonParfume"` |
+| Panneau d'upgrade | `UpgradeStation` | `UpgradeName` (String) | `"VitesseRecolte"` |
+| Borne de Rebirth | `RebirthStation` | *(aucun attribut)* | — |
+
+Cas particulier : la borne de Rebirth n'a pas d'attribut (l'action ne dépend
+d'aucun paramètre) et force un `ProximityPrompt.HoldDuration` de 3 secondes
+(maintenir la touche, pas juste cliquer) pour éviter qu'un joueur réinitialise sa
+progression par accident — sans avoir besoin de construire une UI de confirmation.
 
 Étapes dans Studio, pour chaque nœud :
 1. Placer une Part dans le Workspace.
@@ -87,13 +94,12 @@ complète en premier, sans bloquer sur la partie la plus complexe techniquement.
    délai plutôt que de rester bloqué indéfiniment.
 
 ## Prochaines étapes techniques (dans l'ordre)
-1. Construire quelques nœuds de récolte, postes de fabrication ET points de vente
-   dans Studio en suivant la convention ci-dessus, pour tester la boucle complète
-   de bout en bout (récolte → fabrication → vente → monnaie).
-2. Ajouter `UpgradeService` et `RebirthService` (suivent le même patron que
-   `CurrencyService`), connectés à `BuyUpgradeRequest`.
-3. Ajouter une UI minimale (ScreenGui) qui écoute `PlayerStateChanged` pour
-   afficher monnaie/inventaire/produits en temps réel.
-4. Construire le système NPC décrit ci-dessus, en remplacement du `SellPoint`.
-5. Intégrer `MarketplaceService` pour les Gamepasses/Dev Products une fois leurs IDs
+1. Construire tous les nœuds (récolte, fabrication, vente, upgrades, rebirth) dans
+   Studio en suivant la convention ci-dessus, pour tester la boucle complète de
+   bout en bout (récolte → fabrication → vente → monnaie → upgrade/rebirth).
+2. Ajouter une UI minimale (ScreenGui) qui écoute `PlayerStateChanged` pour
+   afficher monnaie/inventaire/produits en temps réel (actuellement invisible sans
+   regarder les valeurs côté serveur).
+3. Construire le système NPC décrit ci-dessus, en remplacement du `SellPoint`.
+4. Intégrer `MarketplaceService` pour les Gamepasses/Dev Products une fois leurs IDs
    créés dans le Creator Hub (à renseigner dans `GameConfig.MonetizationIds`).

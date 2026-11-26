@@ -22,6 +22,7 @@ local DEFINITIONS = {
 	CraftRequest = "RemoteEvent", -- client -> serveur : "je fabrique cette recette"
 	SellRequest = "RemoteEvent", -- client -> serveur : "je vends ce produit"
 	BuyUpgradeRequest = "RemoteEvent", -- client -> serveur : "j'achète cet upgrade"
+	RebirthRequest = "RemoteEvent", -- client -> serveur : "je fais un rebirth"
 	PlayerStateChanged = "RemoteEvent", -- serveur -> client : snapshot monnaie/inventaire
 }
 
