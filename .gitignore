@@ -1,0 +1,10 @@
+# Roblox / Rojo
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+sourcemap.json
+
+# Outils
+.DS_Store
+*.log
