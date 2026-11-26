@@ -7,20 +7,47 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Remotes = require(ReplicatedStorage.Modules.Remotes)
 local DataService = require(script.Parent.Data.DataService)
 local CurrencyService = require(script.Parent.Services.CurrencyService)
 local HarvestService = require(script.Parent.Services.HarvestService)
 
--- TODO (semaine 1) : créer les RemoteEvents dans ReplicatedStorage.Modules.Remotes
--- et les connecter ici, par ex. :
---
--- local harvestRemote = Instance.new("RemoteEvent")
--- harvestRemote.Name = "HarvestRequest"
--- harvestRemote.Parent = ReplicatedStorage
---
--- harvestRemote.OnServerEvent:Connect(function(player, ingredientName)
---     -- Ajouter ici un cooldown par joueur avant d'appeler HarvestService:Harvest
---     HarvestService:Harvest(player, ingredientName)
--- end)
+Remotes.CreateAll()
+
+-- Anti-triche basique : on retient la dernière récolte par joueur et on refuse toute
+-- requête plus rapide que le temps de récolte réel (calculé côté serveur, jamais
+-- fait confiance au client). Table nettoyée à la déconnexion.
+local lastHarvestAt = {}
+
+game.Players.PlayerRemoving:Connect(function(player)
+	lastHarvestAt[player] = nil
+end)
+
+local harvestRequest = Remotes.Get("HarvestRequest")
+
+harvestRequest.OnServerEvent:Connect(function(player, ingredientName)
+	if typeof(ingredientName) ~= "string" then
+		return
+	end
+
+	local harvestTime = HarvestService:GetHarvestTime(player, ingredientName)
+	if not harvestTime then
+		return -- profil pas encore chargé, ou ingrédient invalide
+	end
+
+	local now = os.clock()
+	local last = lastHarvestAt[player]
+
+	-- Petite marge (10%) pour absorber la latence réseau sans pénaliser un joueur
+	-- honnête.
+	if last and (now - last) < (harvestTime * 0.9) then
+		return
+	end
+
+	local success = HarvestService:Harvest(player, ingredientName)
+	if success then
+		lastHarvestAt[player] = now
+	end
+end)
 
 print("[Main] Sparkle Rush — services initialisés")

@@ -28,22 +28,39 @@ Architecture "Services" classique en Roblox/Luau :
    depuis le DataStore.
 4. Les autres services lisent/modifient ce profil via `DataService:Get(player)`.
 
-## État actuel (squelette)
+## État actuel
 - `DataService` : chargement/sauvegarde DataStore fonctionnels (profil par défaut
   si pas de données existantes), sauvegarde périodique toutes les 2 minutes.
 - `CurrencyService` : ajout/dépense de monnaie, applique le multiplicateur de
   rebirth.
 - `HarvestService` : logique de récolte avec vérification de capacité d'inventaire.
-- Rien n'est encore câblé aux `RemoteEvent` ni à une UI — voir les `TODO` dans
-  `Main.server.lua` et `ClientMain.client.lua` pour les prochaines étapes (semaine 1
-  du planning dans `CADRAGE.md`).
+- `Remotes` (ReplicatedStorage/Modules) : registre central des RemoteEvents, créés
+  une fois par `Remotes.CreateAll()` au démarrage serveur.
+- Boucle de récolte câblée de bout en bout : un nœud taggé `HarvestNode` (avec un
+  `ProximityPrompt` + attribut `IngredientName`) déclenche `HarvestRequest` côté
+  client ; le serveur vérifie un cooldown anti-triche basé sur le vrai temps de
+  récolte avant d'appeler `HarvestService:Harvest`.
+- Pas encore d'UI ni de fabrication/vente — voir ci-dessous.
+
+## Convention pour créer un nœud de récolte dans Studio
+1. Placer une Part dans le Workspace (zone de récolte).
+2. Ajouter un `ProximityPrompt` en enfant de la Part.
+3. Taguer la Part avec CollectionService : tag `HarvestNode`.
+4. Ajouter un attribut String `IngredientName` sur la Part (ex: `"Petale"`, doit
+   correspondre à une clé de `GameConfig.Ingredients`).
+Aucune modification de code n'est nécessaire pour ajouter un nouveau nœud : le
+client détecte automatiquement tout objet avec ce tag.
 
 ## Prochaines étapes techniques (dans l'ordre)
-1. Créer les `RemoteEvent`/`RemoteFunction` nécessaires et les câbler.
-2. Construire les nœuds de récolte (parties physiques + `ProximityPrompt`) dans
-   Studio, pas en Luau — le placement visuel se fait dans l'éditeur.
-3. Ajouter `CraftingService` (combine les ingrédients selon `GameConfig.Recipes`).
+1. Construire quelques nœuds de récolte dans Studio en suivant la convention
+   ci-dessus, pour tester la boucle de bout en bout.
+2. Ajouter `CraftingService` (combine les ingrédients selon `GameConfig.Recipes`)
+   + le `RemoteEvent` `CraftRequest` (déjà déclaré dans `Remotes.lua`, pas encore
+   connecté côté serveur).
+3. Ajouter `SellService` (vente à un NPC ou une machine) via `SellRequest`.
 4. Ajouter `UpgradeService` et `RebirthService` (suivent le même patron que
-   `CurrencyService`).
-5. Intégrer `MarketplaceService` pour les Gamepasses/Dev Products une fois leurs IDs
+   `CurrencyService`), connectés à `BuyUpgradeRequest`.
+5. Ajouter une UI minimale (ScreenGui) qui écoute `PlayerStateChanged` pour
+   afficher monnaie/inventaire en temps réel.
+6. Intégrer `MarketplaceService` pour les Gamepasses/Dev Products une fois leurs IDs
    créés dans le Creator Hub (à renseigner dans `GameConfig.MonetizationIds`).
