@@ -8,7 +8,25 @@
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 
-local PlayerStore = DataStoreService:GetDataStore("SparkleRush_PlayerData_v1")
+-- GetDataStore() peut lui-même lever une erreur (lieu non publié, API Studio
+-- désactivée...). Protégé par pcall pour que ça ne fasse pas planter tout le
+-- module — et donc tout Main.server.lua qui en dépend.
+local PlayerStore
+do
+	local success, result = pcall(function()
+		return DataStoreService:GetDataStore("SparkleRush_PlayerData_v1")
+	end)
+
+	if success then
+		PlayerStore = result
+	else
+		warn(
+			"[DataService] DataStore indisponible (lieu non publié, ou 'Enable Studio Access to "
+				.. "API Services' désactivé dans Game Settings > Security) — mode sans sauvegarde : "
+				.. "la progression ne sera pas conservée entre deux sessions de test."
+		)
+	end
+end
 
 local DataService = {}
 DataService._cache = {} -- [player] = profileTable
@@ -36,6 +54,14 @@ function DataService:Get(player)
 end
 
 function DataService:Load(player)
+	-- Pas de DataStore disponible (voir plus haut) : on démarre directement avec un
+	-- profil par défaut, sans tenter d'appel réseau voué à l'échec.
+	if not PlayerStore then
+		self._cache[player] = deepCopy(DEFAULT_PROFILE)
+		self._loaded[player] = true
+		return
+	end
+
 	local key = "Player_" .. player.UserId
 	local success, data = pcall(function()
 		return PlayerStore:GetAsync(key)
@@ -54,6 +80,10 @@ function DataService:Load(player)
 end
 
 function DataService:Save(player)
+	if not PlayerStore then
+		return
+	end
+
 	local profile = self._cache[player]
 	if not profile then
 		return
