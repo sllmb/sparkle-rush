@@ -4,21 +4,11 @@
     "$className": "DataModel",
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
-      "Modules": {
-        "$path": "src/ReplicatedStorage/Modules"
-      },
-      "Config": {
-        "$path": "src/ReplicatedStorage/Config"
-      }
+      "$path": "src/ReplicatedStorage"
     },
     "ServerScriptService": {
       "$className": "ServerScriptService",
-      "Services": {
-        "$path": "src/ServerScriptService/Services"
-      },
-      "Data": {
-        "$path": "src/ServerScriptService/Data"
-      }
+      "$path": "src/ServerScriptService"
     },
     "StarterPlayer": {
       "$className": "StarterPlayer",
