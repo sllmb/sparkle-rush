@@ -51,6 +51,16 @@ harvestRequest.OnServerEvent:Connect(function(player, ingredientName)
 	local success = HarvestService:Harvest(player, ingredientName)
 	if success then
 		lastHarvestAt[player] = now
+
+		-- DEBUG temporaire : à retirer une fois l'UI en place (semaine 4 du
+		-- planning). Permet de vérifier que la récolte s'enregistre bien, sans
+		-- avoir à construire un affichage à l'écran tout de suite.
+		local profile = DataService:Get(player)
+		print(("[Debug] %s a récolté 1x %s (total: %d)"):format(
+			player.Name,
+			ingredientName,
+			profile.inventory[ingredientName]
+		))
 	end
 end)
 
